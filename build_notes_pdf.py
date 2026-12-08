@@ -118,10 +118,44 @@ a { color: #0f3460; text-decoration: none; }
 
 TITLE = """
 <div class="title-page">
-  <h1>Kubernetes Study Notes</h1>
-  <div class="sub">The ShopApp journey: from basics to expert, one concept at a time</div>
-  <div class="meta">Last updated: 8 December 2026 &middot; Progress: Lesson 9 complete<br>
-  Now at hands-on Setup Step 1 (get a kind cluster). OS: Windows.</div>
+  <h1>Kubernetes &amp; Istio Study Notes</h1>
+  <div class="sub">The journey: from basics to expert, one concept at a time</div>
+  <div class="meta">Last updated: 8 December 2026 &middot; OS: Windows (kind on Docker/WSL2)<br>
+  Lessons 0&ndash;9 complete &middot; Real 7-service app mapped &middot; Building the platform baseline</div>
+</div>
+<div class="tracker">
+  <h1 class="first">Progress tracker</h1>
+  <h2>Lessons (theory + YAML)</h2>
+  <table>
+  <tr><th>#</th><th>Topic</th><th>Status</th></tr>
+  <tr><td>0</td><td>Foundations: ConfigMaps/Secrets, Secret types, apiVersion</td><td>Done</td></tr>
+  <tr><td>1</td><td>Stateless vs stateful</td><td>Done</td></tr>
+  <tr><td>2</td><td>Services</td><td>Done</td></tr>
+  <tr><td>3</td><td>DNS (CoreDNS)</td><td>Done</td></tr>
+  <tr><td>4</td><td>Inside vs outside the cluster (Service types)</td><td>Done</td></tr>
+  <tr><td>5</td><td>Migrations (Jobs)</td><td>Done</td></tr>
+  <tr><td>6</td><td>Seeders</td><td>Done</td></tr>
+  <tr><td>7</td><td>CronJobs</td><td>Done</td></tr>
+  <tr><td>8</td><td>Ingress</td><td>Done</td></tr>
+  <tr><td>9</td><td>Gateway API (Gateway + HTTPRoute, certs)</td><td>Done</td></tr>
+  <tr><td>9.x</td><td>Gateway YAML in detail + extra powers</td><td>Planned</td></tr>
+  <tr><td>10</td><td>API gateway: a different idea</td><td>Planned</td></tr>
+  <tr><td>11+</td><td>Istio in depth, TLS, NetworkPolicy, HPA, GitOps&hellip;</td><td>Planned</td></tr>
+  </table>
+  <h2>Hands-on lab (my own 7-image microservices app)</h2>
+  <table>
+  <tr><th>Step</th><th>What</th><th>Status</th></tr>
+  <tr><td>&mdash;</td><td>Inspect 7 Docker images &rarr; service map</td><td>Done</td></tr>
+  <tr><td>1</td><td>kind cluster `lab` (1 control-plane + 2 workers)</td><td>Done</td></tr>
+  <tr><td>2.1</td><td>Platform: Gateway API CRDs</td><td>Done</td></tr>
+  <tr><td>2.2</td><td>Platform: Istio</td><td>Next</td></tr>
+  <tr><td>2.3</td><td>Platform: LoadBalancer IPs (cloud-provider-kind / MetalLB)</td><td>Planned</td></tr>
+  <tr><td>2.4</td><td>Platform: metrics-server</td><td>Planned</td></tr>
+  <tr><td>2.5</td><td>Platform: Observability (Prometheus, Grafana, Kiali, Jaeger)</td><td>Planned</td></tr>
+  <tr><td>2.6</td><td>Platform: cert-manager</td><td>Planned</td></tr>
+  <tr><td>2.7</td><td>Platform: Helm</td><td>Planned</td></tr>
+  <tr><td>2.8</td><td>Platform: Argo CD</td><td>Planned</td></tr>
+  </table>
 </div>
 """
 
