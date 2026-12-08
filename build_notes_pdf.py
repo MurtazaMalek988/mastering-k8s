@@ -25,6 +25,8 @@ ORDER = [
     "lesson-07-cronjobs.md",
     "lesson-08-ingress.md",
     "lesson-09-gateway-api.md",
+    "microservices-app.md",
+    "setup-01-get-a-cluster.md",
     "golden-rules.md",
     "cheatsheet.md",
     "cloud-checklist.md",

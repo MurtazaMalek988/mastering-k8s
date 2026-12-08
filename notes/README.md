@@ -52,7 +52,11 @@ An enterprise app, fully self-hosted on our own Kubernetes cluster, in namespace
 - [cheatsheet.md](cheatsheet.md) — commands, fields, apiVersions
 - [cloud-checklist.md](cloud-checklist.md) — what differs on EKS / GKE / AKS / self-hosted
 
+## Setup (hands-on lab)
+- [setup-01-get-a-cluster.md](setup-01-get-a-cluster.md) — ✅ kind cluster `lab` (1 control-plane + 2 workers), CNI & StorageClass, first debugging log
+
 ## Where we are right now
-Hands-on **Setup Step 1: get a cluster** (create a kind cluster named `lab`, then `kubectl get nodes`). OS: **Windows**.
+✅ **Setup Step 1 done** — 3-node kind cluster `lab` is up and `Ready` (context `kind-lab`). OS: **Windows**.
+⏭️ **Next: Setup Step 2** — install the Gateway API CRDs, then Istio (minimal) as the Gateway controller.
 
 **Open question (teacher will ask again):** ShopApp's frontend is a plain React app; if the `/api` rule is deleted from the HTTPRoute, what happens when a user clicks "Show products", and why?
