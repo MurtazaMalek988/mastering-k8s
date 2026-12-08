@@ -1,0 +1,19 @@
+# Temp build artifacts (I prefix throwaway files with underscore)
+_*
+*.tmp
+
+# Never commit real secrets or cluster credentials
+*.kubeconfig
+kubeconfig
+kubeconfig*
+*.key
+*.crt
+*.pem
+.env
+*-real-secret*.yaml
+*.secret.yaml
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+.vscode/
