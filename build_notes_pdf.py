@@ -27,6 +27,7 @@ ORDER = [
     "lesson-09-gateway-api.md",
     "microservices-app.md",
     "setup-01-get-a-cluster.md",
+    "setup-02-platform-baseline.md",
     "golden-rules.md",
     "cheatsheet.md",
     "cloud-checklist.md",

@@ -56,6 +56,19 @@ I have **no cloud access right now**. All hands-on is local (kind). This file is
 
 ---
 
+## Platform baseline: how each component differs on cloud/self-hosted
+
+### 1. Gateway API CRDs
+| | Notes |
+|---|---|
+| 💻 Local (kind) | Install yourself: `kubectl apply --server-side -f .../standard-install.yaml`. Nothing ships with kind. |
+| ☁️ EKS | Nothing pre-installed — you install the CRDs **and** a controller (Istio, or AWS Gateway API Controller for VPC Lattice). |
+| ☁️ GKE | GKE offers a **managed** Gateway controller; CRDs may already be present (`kubectl get crd \| grep gateway`). Don't double-install. |
+| ☁️ AKS | Not default; install CRDs + controller yourself (or use App Routing addon). |
+| 🏢 Self-hosted | Install CRDs yourself; you own the version and upgrades. Use the **standard** channel unless you need TCPRoute/TLSRoute/UDPRoute (experimental channel). |
+
+> 🔎 **A pro checks first:** `kubectl get crd | grep gateway.networking.k8s.io` — see if the platform already provides them before installing, to avoid version clashes. Pin a version; use `--server-side` for large CRDs.
+
 ## Simulate-cloud-locally notes
 - **LoadBalancer IPs locally:** MetalLB or `cloud-provider-kind` give kind Services a real-looking external IP. Say clearly it's fake, but the YAML is identical to cloud.
 - **Multi-node locally:** kind with 1 control-plane + 2 workers mimics topology spread / node affinity behaviour.
