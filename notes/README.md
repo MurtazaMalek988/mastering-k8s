@@ -47,6 +47,7 @@ An enterprise app, fully self-hosted on our own Kubernetes cluster, in namespace
 | 12+ | TLS certificates, NetworkPolicy, and more | 📋 Planned |
 
 ## Other files
+- [microservices-app.md](microservices-app.md) — the real 7-image app (table, service map, env vars) that replaces fake ShopApp
 - [golden-rules.md](golden-rules.md) — the 18 rules to read before every exam / interview
 - [cheatsheet.md](cheatsheet.md) — commands, fields, apiVersions
 - [cloud-checklist.md](cloud-checklist.md) — what differs on EKS / GKE / AKS / self-hosted
