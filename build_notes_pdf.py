@@ -26,6 +26,7 @@ ORDER = [
     "lesson-08-ingress.md",
     "lesson-09-gateway-api.md",
     "microservices-app.md",
+    "concept-crd-controller-operator.md",
     "setup-01-get-a-cluster.md",
     "setup-02-platform-baseline.md",
     "golden-rules.md",

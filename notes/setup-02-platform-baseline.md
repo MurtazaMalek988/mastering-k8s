@@ -43,3 +43,22 @@ kubectl get gatewayclass                      # empty until a controller (Istio)
 > - 🏢 **Self-hosted:** install yourself; you own the version + upgrades.
 
 > 📌 **Remember:** Gateway API isn't built in — install CRDs **before** the controller. `--server-side` for big CRDs. standard = GA kinds; experimental = +TCP/UDP routes. CRD = defines a kind; CR = an object of that kind.
+
+---
+
+## Component 2: Istio ⏳ (in progress — paused here)
+
+**Decision made:** install Istio with the **`ambient` profile** via `istioctl`, because it's the superset — ambient dataplane **+** sidecar still works + all Istio CRDs + the Gateway API controller (creates the `istio` GatewayClass). It's also memory-friendlier for the app (shared `ztunnel` per node instead of a sidecar per pod). Concept background: see [concept-crd-controller-operator.md](concept-crd-controller-operator.md) — Istio = a controller (`istiod`) that brings its own CRDs.
+
+**Where we paused:**
+- ✅ Decided on the ambient profile.
+- ⏳ `istioctl` is **not yet installed** on the laptop. Install script ready: `labs/00-platform/02a-install-istioctl.ps1` (downloads latest Istio release, puts `istioctl` on PATH, keeps `samples/addons/` for later observability).
+
+**Next session — resume here:**
+1. Run `.\labs\00-platform\02a-install-istioctl.ps1`, then `istioctl version --remote=false`.
+2. Confirm context is `kind-lab`, then install Istio: `istioctl install --set profile=ambient -y` (command to be reviewed together first).
+3. Verify: `kubectl get pods -n istio-system`, `kubectl get gatewayclass` (should now show `istio`), `kubectl get crds | Select-String istio`.
+4. Save the install as `labs/00-platform/02b-istio.ps1` and update cloud-checklist (Istio differs: cloud managed add-ons, self-hosted you run istiod).
+
+> 🧩 **Open check question (warm-up for tomorrow):** With the Gateway API **CRD installed but Istio NOT**, you `kubectl apply` a `Gateway` object — does a real proxy start and route traffic? Why / why not?
+
