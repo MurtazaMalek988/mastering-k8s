@@ -31,6 +31,7 @@ ORDER = [
     "setup-02-platform-baseline.md",
     "golden-rules.md",
     "cheatsheet.md",
+    "review-quiz-01.md",
     "cloud-checklist.md",
 ]
 
