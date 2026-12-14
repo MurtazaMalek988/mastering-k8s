@@ -69,6 +69,17 @@ I have **no cloud access right now**. All hands-on is local (kind). This file is
 
 > 🔎 **A pro checks first:** `kubectl get crd | grep gateway.networking.k8s.io` — see if the platform already provides them before installing, to avoid version clashes. Pin a version; use `--server-side` for large CRDs.
 
+### 2. Istio
+| | Notes |
+|---|---|
+| 💻 Local (kind) | `istioctl install --set profile=ambient`. ztunnel/CNI run fine on kind; readiness can exceed the 5-min wait on low RAM (install is idempotent — re-run). |
+| ☁️ EKS | Works; watch the **AWS VPC CNI** — Istio CNI must chain with it. Some use Istio's add-on via EKS add-ons / Helm. Ambient needs a compatible CNI. |
+| ☁️ GKE | GKE offers **managed Istio = Anthos Service Mesh (ASM)**; or self-manage with istioctl/Helm. Dataplane v2 (Cilium) interplay to check. |
+| ☁️ AKS | **Istio-based service mesh add-on** is available managed; or self-install. |
+| 🏢 Self-hosted | You run and upgrade istiod yourself (use **revisions** for canary upgrades). You own CNI compatibility. |
+
+> 🔎 **A pro checks first:** which CNI is in use (Istio CNI must chain with it), whether a **managed** mesh (ASM/AKS add-on) is preferred over self-managed, and plan upgrades via **revisions** (`istioctl install --revision`). Prod install is usually Helm or a pinned profile, not `demo`.
+
 ## Simulate-cloud-locally notes
 - **LoadBalancer IPs locally:** MetalLB or `cloud-provider-kind` give kind Services a real-looking external IP. Say clearly it's fake, but the YAML is identical to cloud.
 - **Multi-node locally:** kind with 1 control-plane + 2 workers mimics topology spread / node affinity behaviour.

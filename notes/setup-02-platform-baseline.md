@@ -46,19 +46,35 @@ kubectl get gatewayclass                      # empty until a controller (Istio)
 
 ---
 
-## Component 2: Istio ⏳ (in progress — paused here)
+## Component 2: Istio (ambient profile) ✅
 
-**Decision made:** install Istio with the **`ambient` profile** via `istioctl`, because it's the superset — ambient dataplane **+** sidecar still works + all Istio CRDs + the Gateway API controller (creates the `istio` GatewayClass). It's also memory-friendlier for the app (shared `ztunnel` per node instead of a sidecar per pod). Concept background: see [concept-crd-controller-operator.md](concept-crd-controller-operator.md) — Istio = a controller (`istiod`) that brings its own CRDs.
+**Why ambient:** it's the superset — ambient dataplane **+** sidecar injection still works + all Istio CRDs + the Gateway API controller (creates the `istio` GatewayClass). Also memory-friendlier for the app (shared `ztunnel` per node instead of a sidecar per pod). Concept: see [concept-crd-controller-operator.md](concept-crd-controller-operator.md) — Istio = a controller (`istiod`) that brings its own CRDs.
 
-**Where we paused:**
-- ✅ Decided on the ambient profile.
-- ⏳ `istioctl` is **not yet installed** on the laptop. Install script ready: `labs/00-platform/02a-install-istioctl.ps1` (downloads latest Istio release, puts `istioctl` on PATH, keeps `samples/addons/` for later observability).
+**Install the CLI (Windows plumbing):** `labs/00-platform/02a-install-istioctl.ps1` (downloads latest Istio release, puts `istioctl` on PATH, keeps `samples/addons/` for later observability). Then:
+```bash
+istioctl version --remote=false
+```
 
-**Next session — resume here:**
-1. Run `.\labs\00-platform\02a-install-istioctl.ps1`, then `istioctl version --remote=false`.
-2. Confirm context is `kind-lab`, then install Istio: `istioctl install --set profile=ambient -y` (command to be reviewed together first).
-3. Verify: `kubectl get pods -n istio-system`, `kubectl get gatewayclass` (should now show `istio`), `kubectl get crds | Select-String istio`.
-4. Save the install as `labs/00-platform/02b-istio.ps1` and update cloud-checklist (Istio differs: cloud managed add-ons, self-hosted you run istiod).
+**Install Istio (command found in the Istio ambient docs):**
+```bash
+kubectl config current-context                               # must be kind-lab
+istioctl install --set profile=ambient --skip-confirmation   # --skip-confirmation == -y
+```
+Installs 4 pieces: **Istio core**, **istiod** (brain), **istio-cni** (DaemonSet, 1/node), **ztunnel** (DaemonSet, 1/node).
 
-> 🧩 **Open check question (warm-up for tomorrow):** With the Gateway API **CRD installed but Istio NOT**, you `kubectl apply` a `Gateway` object — does a real proxy start and route traffic? Why / why not?
+**Verify:**
+```bash
+kubectl get pods -n istio-system       # istiod + istio-cni-node x3 + ztunnel x3, all Running
+kubectl get gatewayclass               # now shows `istio` (was empty before!)
+kubectl get crds | Select-String istio # virtualservices, destinationrules, peerauthentications, ...
+```
+
+> 🐞 **Debugging log — "ztunnel ... resources not ready after 5m0s: context deadline exceeded"**
+> - **Symptom:** install printed ✔ core, ✔ CNI, ✔ istiod, then `✘ Ztunnel ... context deadline exceeded`.
+> - **What I checked:** `kubectl get pods -n istio-system` → **all pods, including ztunnel, were `1/1 Running`** (AGE older than the error).
+> - **Cause:** not a failure — istioctl only **waits 5 minutes** for readiness; on the 8 GB laptop the ztunnel image pull + startup took longer, so istioctl gave up *waiting* while the pods kept coming up fine.
+> - **Fix:** re-run `istioctl install --set profile=ambient --skip-confirmation` — it's **idempotent**, finished instantly, showed all ✔ *Installation complete*.
+> - **Lesson:** a `✘ ... context deadline exceeded` is a **wait-timeout, not the real state**. Always confirm with `kubectl get pods`. And `istioctl install` is idempotent — safe to re-run.
+
+> 📌 **Remember:** profile = preset bundle. `ambient` = istiod + istio-cni + ztunnel (ambient **and** sidecar both usable). Installing Istio filled the `istio` GatewayClass → the controller for the `Gateway` word has arrived. `istioctl install` is idempotent.
 

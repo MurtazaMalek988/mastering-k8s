@@ -150,8 +150,8 @@ TITLE = """
   <tr><td>&mdash;</td><td>Inspect 7 Docker images &rarr; service map</td><td>Done</td></tr>
   <tr><td>1</td><td>kind cluster `lab` (1 control-plane + 2 workers)</td><td>Done</td></tr>
   <tr><td>2.1</td><td>Platform: Gateway API CRDs</td><td>Done</td></tr>
-  <tr><td>2.2</td><td>Platform: Istio</td><td>Next</td></tr>
-  <tr><td>2.3</td><td>Platform: LoadBalancer IPs (cloud-provider-kind / MetalLB)</td><td>Planned</td></tr>
+  <tr><td>2.2</td><td>Platform: Istio (ambient profile)</td><td>Done</td></tr>
+  <tr><td>2.3</td><td>Platform: LoadBalancer IPs (cloud-provider-kind / MetalLB)</td><td>Next</td></tr>
   <tr><td>2.4</td><td>Platform: metrics-server</td><td>Planned</td></tr>
   <tr><td>2.5</td><td>Platform: Observability (Prometheus, Grafana, Kiali, Jaeger)</td><td>Planned</td></tr>
   <tr><td>2.6</td><td>Platform: cert-manager</td><td>Planned</td></tr>
