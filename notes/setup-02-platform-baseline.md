@@ -78,3 +78,40 @@ kubectl get crds | Select-String istio # virtualservices, destinationrules, peer
 
 > 📌 **Remember:** profile = preset bundle. `ambient` = istiod + istio-cni + ztunnel (ambient **and** sidecar both usable). Installing Istio filled the `istio` GatewayClass → the controller for the `Gateway` word has arrived. `istioctl install` is idempotent.
 
+---
+
+## Component 3: Local LoadBalancer IPs — MetalLB ✅
+
+**Why:** on kind there's no cloud, so a `Service` of `type: LoadBalancer` sits at `EXTERNAL-IP: <pending>` forever. MetalLB hands out real IPs locally, so `type: LoadBalancer` works like on a cloud.
+
+**Why MetalLB (not cloud-provider-kind):** MetalLB is the actual tool used on **bare-metal/self-hosted** (real job + exam skill) and it brings its own CRDs (`IPAddressPool`, `L2Advertisement`) — reinforcing CRD→CR. cloud-provider-kind is simpler but kind-only.
+
+**Install (doc-driven, from https://metallb.io/installation/):**
+```bash
+kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/<version>/config/manifests/metallb-native.yaml
+kubectl get pods -n metallb-system     # controller + speaker (DaemonSet) + frr-k8s (FRR variant)
+```
+
+**Configure the IP pool (hand-written CRs, `labs/00-platform/03-metallb-pool.yaml`):** two objects —
+- `IPAddressPool` → the IPs MetalLB may give out, **must be from the node network**. Found the kind subnet with `docker network inspect kind -f "{{range .IPAM.Config}}{{.Subnet}} {{end}}"` → `172.18.0.0/16`. Used a high slice `172.18.255.200-172.18.255.250`.
+- `L2Advertisement` → announces the pool over L2/ARP (empty `spec` = all pools; `ipAddressPools: [first-pool]` = just that one). **Both are needed** — pool without advertisement = IPs known but never announced.
+
+```bash
+kubectl apply -f labs/00-platform/03-metallb-pool.yaml
+kubectl get ipaddresspool -n metallb-system
+# Test: kubectl create deployment lb-test --image=nginx
+#       kubectl expose deployment lb-test --port=80 --type=LoadBalancer
+#       kubectl get svc lb-test     ->  EXTERNAL-IP = 172.18.255.200 (not <pending>!)
+#       kubectl delete deploy,svc lb-test
+```
+
+> ⚠️ **Windows:** the pool IPs live on the Docker network inside WSL2, so they usually **aren't curl-able from Windows**. The IP *assignment* proves MetalLB works; for real browser access we still use `kubectl port-forward`.
+
+### 🐞 Debugging log (a rich one)
+- **Wrong namespace:** `kubectl get pods -n metallb` → *"No resources found in metallb namespace"*. The namespace is **`metallb-system`** (check `kubectl get ns`). `No resources found` usually = wrong `-n`, not a failed install.
+- **Speaker stuck `ContainerCreating`:** `kubectl describe pod` → **read Events by Age (a timeline)**: an *early* `FailedMount: secret "memberlist" not found` (a startup race — the MetalLB **controller** auto-creates that secret; the speaker retried until it existed) followed by a *later* `Pulling image` that was still going. Diagnosis: not broken, just a **slow image pull** on one node (each kind node has its own image cache). Lesson: `ContainerCreating` + newest event `Pulling` = patience; `+ FailedMount` as newest = real mount problem.
+- **Pod stuck `Terminating`:** deleting the half-created pod hung in `Terminating` (graceful stop can't finish on a never-started container). Fixed with `kubectl delete pod <name> -n metallb-system --grace-period=0 --force`. The **DaemonSet** then recreated a fresh pod (actual→desired), which started fast (image now cached). ⚠️ Force-delete is safe for DaemonSet/Deployment pods, **not** StatefulSet (risk of split identity/data).
+- **Manifest review:** my file had the doc's example range `192.168.1.x` (wrong — must be the kind `172.18.x` subnet) and **two `L2Advertisement` objects with the same name** (conflict — keep one).
+
+> 📌 **Remember:** `type: LoadBalancer` needs an IP provider; kind has none → MetalLB. Pool IPs must be on the node network. L2 mode = `IPAddressPool` + `L2Advertisement` (both). A LoadBalancer Service also allocates a NodePort under the hood. MetalLB lives in `metallb-system`.
+
